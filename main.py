@@ -1,8 +1,6 @@
-import os
+import os, argparse
 from dotenv import load_dotenv
 from openai import OpenAI
-
-load_dotenv()
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -12,14 +10,16 @@ client = OpenAI(
     api_key=api_key,
 )
 
-prompt: str = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
+parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("user_prompt", type=str, help="User prompt")
+args = parser.parse_args()
 
 response = client.chat.completions.create(
     model="openrouter/free",
     messages=[
         {
             "role": "user",
-            "content": prompt,
+            "content": args.user_prompt,
         }
     ],
 )
@@ -27,7 +27,7 @@ response = client.chat.completions.create(
 if response == None:
     raise RuntimeError("Empty response")
 else:
-    print(f"User: prompt: {prompt}")
+    print(f"User: prompt: {args.user_prompt}")
     print(f"Prompt tokens: {response.usage.prompt_tokens}")
     print(f"Response tokens: {response.usage.completion_tokens}")
     print("Response:")
